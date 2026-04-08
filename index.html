@@ -89,21 +89,20 @@
         }
 
         .logo-mark {
-            width: 70px;
-            height: 70px;
-            background: var(--beer-gold);
+            width: 74px;
+            height: 74px;
             border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: 'Oswald', sans-serif;
-            font-weight: 700;
-            font-size: 18px;
-            color: var(--propane-blue);
             border: 3px solid white;
             flex-shrink: 0;
-            line-height: 1.1;
-            text-align: center;
+            overflow: hidden;
+            background: #87CEEB;
+        }
+
+        .logo-mark img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 15%;
         }
 
         .header h1 {
@@ -149,6 +148,47 @@
             color: var(--propane-blue);
         }
 
+        .daily-quote {
+            margin-top: 16px;
+            padding: 12px 18px;
+            background: rgba(0,0,0,0.25);
+            border-left: 4px solid var(--beer-gold);
+            border-radius: 0 8px 8px 0;
+            font-style: italic;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .daily-quote .dq-author {
+            font-style: normal;
+            font-weight: 600;
+            color: var(--beer-gold);
+            margin-top: 4px;
+            font-size: 0.9rem;
+        }
+
+        .daily-fact-bar {
+            background: var(--bg-cream);
+            border-bottom: 2px solid var(--beer-gold);
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 0.92rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .daily-fact-bar .fact-label {
+            font-family: 'Oswald', sans-serif;
+            font-weight: 700;
+            color: var(--propane-blue);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
         /* === ARLEN WEATHER BAR === */
         .weather-bar {
             background: linear-gradient(90deg, var(--grass-green), #4a7a2f);
@@ -166,6 +206,15 @@
             display: flex;
             align-items: center;
             gap: 6px;
+        }
+
+        .weather-quote {
+            width: 100%;
+            text-align: center;
+            font-style: italic;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255,255,255,0.25);
+            margin-top: 6px;
         }
 
         /* === MAIN GRID === */
@@ -654,7 +703,9 @@
     <div class="header-bg"></div>
     <div class="header-content">
         <div class="header-top">
-            <div class="logo-mark">KOTH</div>
+            <div class="logo-mark">
+                <img src="hank.png" alt="Hank Hill">
+            </div>
             <div>
                 <h1>King of the <span>Hill</span> Dashboard</h1>
                 <div class="header-subtitle">Your all-in-one guide to life in Arlen, Texas &bull; Est. 1997</div>
@@ -688,9 +739,12 @@
     <div class="weather-item">
         <span>💧</span> Humidity: <span id="arlenHumidity">--</span>
     </div>
-    <div class="weather-item" id="propaneAdvice" style="font-style:italic;">
-        -- Hank's Propane Tip loading... --
-    </div>
+</div>
+
+<!-- ==================== QUOTE OF THE DAY ==================== -->
+<div class="daily-fact-bar" id="dailyQuoteBar">
+    <span class="fact-label">💬 Quote of the Day:</span>
+    <span id="dailyQuote">Loading...</span>
 </div>
 
 <div class="main-container">
@@ -710,16 +764,12 @@
             <div class="stat-label">Year Debuted</div>
         </div>
         <div class="stat-card">
-            <div class="stat-value">2</div>
-            <div class="stat-label">Emmy Awards</div>
+            <div class="stat-value">2025</div>
+            <div class="stat-label">Year of Revival</div>
         </div>
         <div class="stat-card">
-            <div class="stat-value">98%</div>
-            <div class="stat-label">S14 Rotten Tomatoes</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value">1.2B</div>
-            <div class="stat-label">Min Streamed Wk 1</div>
+            <div class="stat-value">$100M+</div>
+            <div class="stat-label">Streaming Revenue</div>
         </div>
     </div>
 
@@ -1072,16 +1122,6 @@ async function loadArlenWeather() {
 
         const weatherDesc = getWeatherDescription(c.weather_code);
         document.getElementById('arlenCondition').textContent = weatherDesc;
-
-        // Propane advice based on weather
-        const temp = c.temperature_2m;
-        let advice = '';
-        if (temp > 95) advice = "🔥 Hank says: Too hot to grill — stay hydrated, I tell you hwat.";
-        else if (temp > 80) advice = "🔥 Perfect grilling weather! Taste the meat, not the heat.";
-        else if (temp > 60) advice = "🔥 Nice day to fire up the grill. Propane burns clean!";
-        else if (temp > 40) advice = "🔥 Chilly out — warm up with some propane-grilled burgers.";
-        else advice = "🔥 Cold as Cotton's shins! Time for propane-heated comfort.";
-        document.getElementById('propaneAdvice').textContent = advice;
     } catch (e) {
         document.getElementById('arlenTemp').textContent = 'Unavailable';
     }
@@ -1276,6 +1316,85 @@ function buildSeasonSummaries() {
 }
 
 // ============================================================
+// DAILY QUOTE (changes once per day based on date)
+// ============================================================
+const dailyQuotes = [
+    { text: "I sell propane and propane accessories.", author: "Hank Hill" },
+    { text: "That boy ain't right.", author: "Hank Hill" },
+    { text: "Do I look like I know what a JPEG is? I just want a picture of a god-dang hot dog.", author: "Hank Hill" },
+    { text: "That's my purse! I don't know you!", author: "Bobby Hill" },
+    { text: "If you weren't my son, I'd hug you.", author: "Hank Hill" },
+    { text: "Pocket sand! Sh-sh-sha!", author: "Dale Gribble" },
+    { text: "I killed fiddy men!", author: "Cotton Hill" },
+    { text: "Dang ol' meaning of life, man... dang ol' all connected, man... pretty much what I been sayin' the whole time.", author: "Jeff Boomhauer" },
+    { text: "Ho yeah!", author: "Peggy Hill" },
+    { text: "I am Peggy Hill, substitute teacher of the year, wife, mother, and I have size 16½ feet.", author: "Peggy Hill" },
+    { text: "So are you Chinese or Japanese?", author: "Hank Hill" },
+    { text: "The government can't even keep the power on and you expect me to believe they faked a moon landing?", author: "Dale Gribble" },
+    { text: "In my day, the principal was the meanest SOB God ever put on this earth.", author: "Cotton Hill" },
+    { text: "I'm just so... glad... I got to see the world.", author: "Cotton Hill (final words)" },
+    { text: "Why do you keep calling me Bill?", author: "Lenore Dauterive" },
+    { text: "Bobby, if you weren't my son, I'd hug you.", author: "Hank Hill" },
+    { text: "Taste the meat, not the heat.", author: "Hank Hill" },
+    { text: "I'm a little worried about being a slut.", author: "Luanne Platter" },
+    { text: "We're not rednecks. Rednecks are from the hills.", author: "Hank Hill" },
+    { text: "I have a narrow urethra.", author: "Hank Hill" },
+    { text: "Computers don't make errors. What they do, they do on purpose.", author: "Dale Gribble" },
+    { text: "The only woman I'm pining for is Lady Propane.", author: "Hank Hill" },
+    { text: "You don't know who I am, but I know where you live.", author: "Dale Gribble (as Rusty Shackleford)" },
+    { text: "That's a clean-burning fuel, I tell you hwat.", author: "Hank Hill" },
+    { text: "I wasn't flirting with her. I wanted to ask her about mower blades.", author: "Hank Hill" },
+    { text: "Bobby, some things are like a tire fire — trying to put it out only makes it worse.", author: "Hank Hill" },
+    { text: "Dad, you can't just pick and choose which laws to follow. If you don't want to pay taxes, move to Texas... oh wait.", author: "Bobby Hill" },
+    { text: "6 AM and already the boy ain't right.", author: "Hank Hill" },
+    { text: "I'm so depressed I can't even blink.", author: "Bill Dauterive" },
+    { text: "The aliens are not coming, Dale. You need professional help.", author: "Hank Hill" },
+    { text: "This is my lawnmower. There are many like it, but this one is mine.", author: "Hank Hill" }
+];
+
+const dailyFacts = [
+    "Arlen, TX is based on Richardson and Garland, Texas — suburbs of Dallas where Mike Judge once lived.",
+    "Mike Judge voices both Hank Hill AND Boomhauer, plus Stuart Dooley. He's basically half the show.",
+    "Bobby's school is named after Dallas Cowboys coach Tom Landry. Staubach Elementary is named after Roger Staubach.",
+    "KOTH outperformed The Simpsons in ratings during the 1997-98 season, ranking #15 with 16.3 million viewers.",
+    "The theme song 'Yahoos and Triangles' is by The Refreshments. The S14 revival version is by Billy Strings.",
+    "Co-creator Greg Daniels also created The Office (US) and Parks and Recreation.",
+    "The show won the Primetime Emmy for 'And They Call It Bobby Love' (1999). Pamela Adlon won for voice acting in 'Bobby Goes Nuts.'",
+    "Celebrity guest voices include Brad Pitt, Meryl Streep, Matthew McConaughey, Johnny Depp, and Jennifer Aniston.",
+    "Tom Petty voiced Lucky Kleinschmidt — a role he kept for years until his passing in 2017.",
+    "Cotton Hill claims he 'killed fiddy men' in WWII, though the actual number likely varies by retelling.",
+    "Hank's catchphrase improved public perception of propane fuel according to the propane industry.",
+    "The series has generated over $100 million in streaming revenue since 2020.",
+    "The S14 revival premiered Aug 4, 2025 on Hulu with 4.4M views in one week — Disney's biggest adult animation debut in 5 years.",
+    "Alamo Beer Co. in San Antonio partnered with Hulu to release official King of the Hill-branded Alamo Beer.",
+    "Boomhauer's full name and occupation aren't revealed until the end of Season 13 — he's a Texas Ranger.",
+    "Bobby Hill was voiced by Pamela Adlon, who went on to create and star in the critically acclaimed show 'Better Things.'",
+    "Dale Gribble's alias 'Rusty Shackleford' is the name of a real kid who went to school with Mike Judge.",
+    "The show was nearly cancelled multiple times but kept surviving. It was finally replaced by The Cleveland Show.",
+    "In the show, Arlen's population is listed as 145,300 on the town entrance sign.",
+    "Hank Hill appeared in Fortnite (2025), a Family Guy crossover, and The Cleveland Show as voice cameos by Mike Judge.",
+    "The series was renewed through Season 17 on Hulu in October 2025, potentially extending the show through 2028.",
+    "King of the Hill was ranked #27 on IGN's Top 100 Animated TV Series and #66 on their Top 100 Best TV Shows of All Time.",
+    "Fox initially doubted an animated comedy 'based in reality' could work, which is why they paired Judge with Greg Daniels.",
+    "Brittany Murphy (Luanne) won the Annie Award for Voice Acting. She passed away in 2009 at age 32.",
+    "KOTH earned over 1.2 billion minutes of watch time in its premiere week on Hulu — ranking #2 overall in streaming.",
+    "The 'Yep' scene in the alley is one of the most iconic running gags in animation history.",
+    "Mike Judge was born in Ecuador, raised in New Mexico, got a physics degree from UCSD, and toured as a blues bassist.",
+    "The episode 'My Own Private Rodeo' — where Dale's dad comes out — was nominated for a GLAAD Media Award.",
+    "Chuck Mangione appears as a recurring character, playing himself hiding out in the Mega Lo Mart.",
+    "Kahn Souphanousinphone is Laotian. 'So are you Chinese or Japanese?' is one of the show's most quoted gags.",
+    "Mike Judge based Boomhauer's speech pattern on an angry voicemail someone left him about Beavis and Butt-Head."
+];
+
+function setDailyQuote() {
+    const today = new Date();
+    const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / 86400000);
+    const quoteIndex = dayOfYear % dailyQuotes.length;
+    const q = dailyQuotes[quoteIndex];
+    document.getElementById('dailyQuote').innerHTML = `"${q.text}" <strong>— ${q.author}</strong>`;
+}
+
+// ============================================================
 // INIT
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
@@ -1283,6 +1402,7 @@ document.addEventListener('DOMContentLoaded', () => {
     buildSeasonTabs();
     buildQuotes();
     buildSeasonSummaries();
+    setDailyQuote();
 
     // Refresh weather every 15 minutes
     setInterval(loadArlenWeather, 15 * 60 * 1000);
